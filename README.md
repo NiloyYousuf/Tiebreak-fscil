@@ -2,7 +2,7 @@
 
 Code accompanying the article
 
-> Md. Tanvir Hossain Saikat, Yousuf Ibne Kamal Niloy and Md. Hasanul Kabir. *TieBreak: training-free pairwise tie-breaking for few-shot class-incremental learning.* PLOS ONE (under review).
+> Md. Tanvir Hossain Saikat, Yousuf Ibne Kamal Niloy and Md. Hasanul Kabir. *TieBreak: training-free pairwise tie-breaking for few-shot class-incremental learning.* PLOS ONE.
 >
 > Department of Computer Science and Engineering, Islamic University of Technology, Gazipur, Bangladesh.
 
@@ -17,7 +17,8 @@ TieBreak is a training-free module that settles close calls between the true cla
 
 | Path | Contents |
 |---|---|
-| `tiebreak/` | The method and the main experiment code. `core.py`, `final_tiebreak.py` (the final rule), `submitted_tiebreak.py` (public reference wrapper exposing only K and η), `compact_tiebreak.py`, `design_tiebreak.py` (component variants used in ablations), `multiscore_anchors.py` (the classifiers TieBreak is added to), `run_exact_*.py` (evaluation runs), `analyze_*.py` (analyses behind the tables), `test_*.py` (unit tests). See `tiebreak/NOTES.md`. |
+| `tiebreak/` | The final TieBreak method and the main experiment code. `core.py`, `final_tiebreak.py` (the final rule), `submitted_tiebreak.py` (public reference wrapper exposing only K and η), `compact_tiebreak.py`, `design_tiebreak.py` (component variants used in ablations), `multiscore_anchors.py` (the classifiers TieBreak is added to), `run_exact_*.py` (evaluation runs), `analyze_*.py` (analyses behind the tables), `test_*.py` (unit tests). See `tiebreak/NOTES.md`. |
+| `earlier_primary_run/` | Code snapshot of the first five-shot campaign, kept for the record. It differs from `tiebreak/` in one respect: it weights each axis by a support-reliability factor, which the final method does not use. |
 | `experiments/provider_transfer/` | Prompt-bank generation with the open-weight language models (`generate_bank.py`), encoding and audits of the banks, scorer runs, geometry probes, and the final-method refresh (`v6/`). |
 | `experiments/shots_tipcache/` | Support-budget study (1, 3, 10, 15, 20 images per class). |
 | `experiments/pair_usage/`, `experiments/pair_bank_forecast/` | Pair-usage measurement, sparse pair-correction prototype and the pair-bank forecasting study. |
@@ -54,7 +55,7 @@ python prepare_support_maps.py --shots 5 --seeds 1-20 --out-dir "$PWD/support_ma
 **3. Main experiment (Table 1 setting: 5 shots, 3 datasets, 6 classifiers, 20 draws).** One script does the whole pipeline: it chooses the shortlist size K and the strength η on the base classes only (`derive_multiscore_compact.py`), evaluates each classifier with and without TieBreak on the 20 draws (`run_exact_multiscore.py`), and summarises the results (`analyze_exact_multiscore.py`).
 
 ```bash
-SUPPORT_DIR="$PWD/support_maps" bash run_final_repair_primary.sh
+SUPPORT_DIR="$PWD/support_maps" bash run_primary.sh
 ```
 
 Outputs go to `tiebreak_run/` (override with `TIEBREAK_RUN_ROOT`): `derived/` holds the chosen K and η, `results/` the per-draw accuracies, and `analysis/RESULTS.md` the summary tables.
@@ -77,7 +78,7 @@ python run_exact_multiscore.py cifar100 --anchors bimc_ens --seeds 1-20 --shots 
 | Prompt banks from other language models | `experiments/provider_transfer/generate_bank.py`, then `encode_bank.py` and `audit_banks.py` |
 | Support budgets (1, 3, 10, 15, 20 images per class) | `experiments/shots_tipcache/` |
 | Pair usage, sparse correction, pair-bank forecast | `experiments/pair_usage/`, `experiments/pair_bank_forecast/` |
-| Class orders, support corruption, operating sensitivity, runtime | `tiebreak/run_*_queue.sh` |
+| Class orders, support corruption, operating sensitivity, runtime | `earlier_primary_run/run_*_queue.sh` (queues used for the campaigns; they call the analysis scripts in `tiebreak/`) |
 
 Shell scripts read their folders from environment variables (`BIMC_ROOT`, `WORK_ROOT`, `TIEBREAK_PYTHON`, ...). Check the variables at the top of a script before running it. Entries written as `${...}` in the files are placeholders for your own paths.
 

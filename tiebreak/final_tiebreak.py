@@ -1,14 +1,12 @@
-"""Final-facing TIEBREAK repair with explicit finite-support guarantees.
+"""Final TIEBREAK rule and its explicitly named diagnostic controls.
 
-This module is intentionally separate from the frozen submitted implementation.
-It removes query-wise score standardization, regularizes pair variance with a
-weak empirical-Bayes prior learned from labelled base classes, attenuates each
-semantic branch by an absolute support-reliability factor, and aggregates an
-antisymmetric pair graph without changing any base--base score difference.
+The deployable rule retains native scorer margins, regularizes pair variance
+with a weak empirical-Bayes prior learned from labelled base classes, averages
+the comparative and class-name predictive votes, and aggregates
+an antisymmetric pair graph without changing any base--base score difference.
 
-Only ``K`` and ``eta`` are operating quantities.  The named leave-one-out
-variants below exist solely for component ablations; ``repaired`` is
-the deployable rule.
+Only ``K`` and ``eta`` are operating quantities.  Every other named variant is
+an ablation or negative control and is independently base-derived.
 """
 from __future__ import annotations
 
@@ -19,17 +17,32 @@ import torch
 
 
 REPAIRED = "repaired"
-METHOD_REVISION = "final-repaired-isotropic-prior-stable-ties-v2"
+METHOD_REVISION = "arbiter-predictive-pairwise-v1"
 ABLATION_QUERY_ZSCORE = "final_query_zscore"
 ABLATION_NO_VARIANCE_PRIOR = "final_no_variance_prior"
 ABLATION_RELATIVE_FUSION = "final_relative_fusion"
 ABLATION_ROW_MEAN = "final_row_mean"
+ABLATION_COMPARATIVE_ONLY = "final_comparative_only"
+ABLATION_CLASS_NAME_ONLY = "class_name_only"
+ABLATION_MISMATCHED_COMPARATIVE = "final_mismatched_comparative"
+ABLATION_NO_SUPPORT_CHECK = "final_no_support_check"  # code_v5: rho fixed at 1
 VARIANTS = (
     REPAIRED,
     ABLATION_QUERY_ZSCORE,
     ABLATION_NO_VARIANCE_PRIOR,
     ABLATION_RELATIVE_FUSION,
     ABLATION_ROW_MEAN,
+    ABLATION_COMPARATIVE_ONLY,
+    ABLATION_CLASS_NAME_ONLY,
+    ABLATION_MISMATCHED_COMPARATIVE,
+    ABLATION_NO_SUPPORT_CHECK,
+)
+BOUNDARY_PRESERVING_VARIANTS = (
+    REPAIRED,
+    ABLATION_COMPARATIVE_ONLY,
+    ABLATION_CLASS_NAME_ONLY,
+    ABLATION_MISMATCHED_COMPARATIVE,
+    ABLATION_NO_SUPPORT_CHECK,
 )
 
 PRIOR_DEGREES = 1.0
@@ -119,6 +132,23 @@ def _class_name_axes(rows: torch.Tensor) -> torch.Tensor:
     return axes
 
 
+def _cyclically_mismatched_pair_embeddings(rows: torch.Tensor) -> torch.Tensor:
+    """Reassign every seen-class prompt identity by one cyclic position.
+
+    The same permutation is applied to both ordered endpoints.  It is a
+    deterministic derangement for every class set of size at least two and
+    therefore preserves bank shape and bidirectional construction while
+    breaking the correspondence between prompt semantics and class labels.
+    """
+
+    if rows.ndim != 3 or rows.shape[0] != rows.shape[1] or rows.shape[0] < 2:
+        raise ValueError("pair embeddings must have shape [C,C,d] with C >= 2")
+    permutation = torch.roll(
+        torch.arange(rows.shape[0], device=rows.device), shifts=1
+    )
+    return rows.index_select(0, permutation).index_select(1, permutation)
+
+
 def _pair_moments(
     axes: torch.Tensor,
     class_features: list[torch.Tensor],
@@ -183,9 +213,14 @@ def build_final_structure(
     class_name_embeddings: torch.Tensor,
     class_features: list[torch.Tensor],
     is_base: torch.Tensor,
+    variant: str = REPAIRED,
 ) -> FinalTIEBREAKStructure:
     """Fit both semantic branches using labelled supports and base rows only."""
 
+    if variant not in VARIANTS:
+        raise ValueError("unknown final-TIEBREAK variant %r" % variant)
+    if variant == ABLATION_MISMATCHED_COMPARATIVE:
+        pair_embeddings = _cyclically_mismatched_pair_embeddings(pair_embeddings)
     comparative = _antisymmetric_axes(pair_embeddings)
     names = _class_name_axes(class_name_embeddings)
     if comparative.shape != names.shape:
@@ -269,9 +304,7 @@ def _branch_evidence(
     evidence = torch.tanh(prebound)
     gap_squared = (mean_first - mean_second).square()
     mean_uncertainty = pooled_variance * (1.0 / first_n + 1.0 / second_n)
-    reliability = gap_squared / (gap_squared + mean_uncertainty).clamp_min(
-        NUMERICAL_FLOOR
-    )
+    reliability = torch.ones_like(gap_squared)  # legacy return slot; no reliability factor
     separation = torch.sqrt(
         gap_squared / mean_uncertainty.clamp_min(NUMERICAL_FLOOR)
     )
@@ -365,6 +398,8 @@ def apply_final_tiebreak(
     use_prior = config.variant != ABLATION_NO_VARIANCE_PRIOR
     absolute_fusion = config.variant != ABLATION_RELATIVE_FUSION
     boundary_aggregation = config.variant != ABLATION_ROW_MEAN
+    comparative_only = config.variant == ABLATION_COMPARATIVE_ONLY
+    class_name_only = config.variant == ABLATION_CLASS_NAME_ONLY
     max_abs_prebound = 0.0
     max_abs_evidence = 0.0
 
@@ -406,11 +441,14 @@ def apply_final_tiebreak(
                 use_prior,
             )
         )
-        if absolute_fusion:
-            evidence = 0.5 * (
-                primary_reliability * primary
-                + secondary_reliability * secondary
-            )
+        if comparative_only:
+            evidence = primary
+        elif class_name_only:
+            evidence = secondary
+        elif config.variant == ABLATION_NO_SUPPORT_CHECK:
+            evidence = 0.5 * (primary + secondary)
+        elif absolute_fusion:
+            evidence = 0.5 * (primary + secondary)
         else:
             secondary_weight = torch.sigmoid(
                 secondary_separation - primary_separation
@@ -421,7 +459,12 @@ def apply_final_tiebreak(
         # cancellation of separately evaluated floating-point expressions.
         evidence = 0.5 * (evidence - evidence.transpose(1, 2))
         evidence = evidence.masked_fill(diagonal, 0.0)
-        prebound = torch.maximum(primary_prebound.abs(), secondary_prebound.abs())
+        if comparative_only:
+            prebound = primary_prebound.abs()
+        elif class_name_only:
+            prebound = secondary_prebound.abs()
+        else:
+            prebound = torch.maximum(primary_prebound.abs(), secondary_prebound.abs())
         prebound = prebound.masked_fill(diagonal, 0.0)
         if evidence.numel():
             max_abs_evidence = max(max_abs_evidence, float(evidence.abs().max().item()))

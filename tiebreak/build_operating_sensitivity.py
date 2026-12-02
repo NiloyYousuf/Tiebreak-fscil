@@ -97,5 +97,10 @@ def main() -> int:
     return 0
 
 
+import os as _tiebreak_os
+if _tiebreak_os.environ.get("TIEBREAK_ANCHORS"):  # code_v5: scorer list override
+    ANCHORS = tuple(_tiebreak_os.environ["TIEBREAK_ANCHORS"].split(","))
+
+
 if __name__ == "__main__":
     raise SystemExit(main())

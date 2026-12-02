@@ -47,8 +47,8 @@ from ula_anchor import (
 )
 from run_exact_bimc_eval import arm_payload, cfg_float, precise_metric, summarize_precise
 from final_tiebreak import (
+    BOUNDARY_PRESERVING_VARIANTS,
     METHOD_REVISION,
-    REPAIRED,
     VARIANTS as FINAL_VARIANTS,
     build_final_query_projections,
 )
@@ -94,7 +94,7 @@ def load_operating(
     expected_backbone_bundle: str | None = None,
     expected_pair_cache: str | None = None,
     anchor_names: tuple[str, ...] = ANCHORS,
-    variant: str = CANONICAL,
+    variant: str = "repaired",
 ) -> tuple[dict, dict, int]:
     operating = {}
     artifacts = {}
@@ -826,6 +826,9 @@ def _calibration_summary(observations: list[dict]) -> dict:
     return output
 
 
+from extra_anchors import EXTRA_ANCHORS, EXTRA_CONFIG  # further training-free scorers
+
+
 def _config_for_anchor(
     name: str,
     cache: dict,
@@ -839,6 +842,8 @@ def _config_for_anchor(
         "target_query_adaptation": False,
         "frozen_representation": representation,
     }
+    if name in EXTRA_ANCHORS:
+        return {**common, **EXTRA_CONFIG[name]}
     if name == "hycal":
         return {
             **hycal_method_config(),
@@ -976,7 +981,7 @@ def checkpoint(
     novel_order: str | None = None,
     calibration_artifact: str | None = None,
     anchor_names: tuple[str, ...] = ANCHORS,
-    variant: str = CANONICAL,
+    variant: str = "repaired",
 ) -> None:
     arms = {}
     for name in anchor_names:
@@ -1093,7 +1098,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--variant",
-        default=CANONICAL,
+        default="repaired",
         help="TIEBREAK structure to deploy; canonical reproduces the submitted rule",
     )
     args = parser.parse_args()
@@ -1278,7 +1283,7 @@ def main() -> int:
             else None
         ),
         "final_structure_refit_per_session": variant in FINAL_VARIANTS,
-        "boundary_invariants_required": variant == REPAIRED,
+        "boundary_invariants_required": variant in BOUNDARY_PRESERVING_VARIANTS,
         "max_abs_correction": 0.0,
         "max_abs_correction_sum": 0.0,
         "max_abs_base_correction_range": 0.0,
@@ -1548,7 +1553,7 @@ def main() -> int:
                         float(corrected.max_abs_base_correction_range),
                     )
                     if (
-                        variant == REPAIRED
+                        variant in BOUNDARY_PRESERVING_VARIANTS
                         and
                         corrected.max_abs_correction_sum
                         > integrity["final_invariant_tolerance"]
@@ -1556,7 +1561,7 @@ def main() -> int:
                         integrity["correction_zero_sum"] = False
                         raise RuntimeError("final-TIEBREAK correction is not zero-sum")
                     if (
-                        variant == REPAIRED
+                        variant in BOUNDARY_PRESERVING_VARIANTS
                         and
                         corrected.max_abs_base_correction_range
                         > integrity["final_invariant_tolerance"]

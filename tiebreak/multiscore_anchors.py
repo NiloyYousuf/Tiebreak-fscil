@@ -20,6 +20,12 @@ from ula_anchor import (
     ULA_README_LOGIT_TEMPERATURE,
     ula_ncm_scores,
 )
+from extra_anchors import (
+    EXTRA_ANCHORS,
+    EXTRA_DISPLAY_NAMES,
+    extra_pseudo_scores,
+    extra_target_scores,
+)
 
 
 ANCHORS = (
@@ -39,7 +45,7 @@ ALL_ANCHORS = ANCHORS + (
     FDR_ANCHOR,
     ULA_ANCHOR,
     ULA_README_ANCHOR,
-)
+) + EXTRA_ANCHORS
 
 DISPLAY_NAMES = {
     "clip_zeroshot": "CLIP zero-shot",
@@ -53,6 +59,7 @@ DISPLAY_NAMES = {
     "ula_ncm": "ULA-on-NCM transfer",
     "ula_ncm_readme": "ULA-on-NCM transfer (README scale)",
 }
+DISPLAY_NAMES.update(EXTRA_DISPLAY_NAMES)
 
 TEEN_TEMPERATURE = 16.0
 TEEN_SHIFT = 0.5
@@ -76,7 +83,7 @@ def episode_anchor_config(dataset: str, name: str) -> AnchorCfg:
         "fdr",
         "ula_ncm",
         "ula_ncm_readme",
-    }:
+    } | set(EXTRA_ANCHORS):
         # Analytic anchors use the uncalibrated support mean.  The covariance
         # built by the common episode generator is ignored by shared LDA,
         # whose own fixed pseudo-base metric is constructed below.
@@ -194,6 +201,8 @@ def pseudo_anchor_scores(
         if hycal_scores is None:
             raise ValueError("HyCal requires its leakage-free pseudo-episode score bank")
         scores = hycal_scores
+    elif name in EXTRA_ANCHORS:
+        scores = extra_pseudo_scores(name, bundle, query, session)
     elif name == "clip_zeroshot":
         scores = query @ bundle.text_names[ids].T
     elif name == "cosine_ncm":
@@ -317,6 +326,10 @@ def target_anchor_scores(
         scores = hycal_scores
     elif name == "bimc_ens":
         scores = exact_bimc_ens
+    elif name in EXTRA_ANCHORS:
+        scores = extra_target_scores(
+            name, bundle, query, feats_by_class, support_state, count, num_base
+        )
     elif name == "clip_zeroshot":
         scores = query @ bundle.text_names[:count].T
     else:

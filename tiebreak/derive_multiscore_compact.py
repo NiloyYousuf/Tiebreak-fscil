@@ -136,7 +136,7 @@ def collect_all_k(
     episode_offset: int = 0,
     episode_indices: list[int] | None = None,
     fdr_asset: str | None = None,
-    variant: str = CANONICAL,
+    variant: str = "repaired",
 ) -> tuple[dict, dict]:
     bundle = (
         BackboneBundle(
@@ -308,7 +308,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--variant",
-        default=CANONICAL,
+        default="repaired",
         help="TIEBREAK structure to derive for; canonical reproduces the submitted rule",
     )
     args = parser.parse_args()

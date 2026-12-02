@@ -84,7 +84,7 @@ def build_structure(
         if text_names is None or is_base is None:
             raise ValueError("final variants require class names and a base mask")
         repaired = build_final_structure(
-            pair, text_names, class_features, is_base
+            pair, text_names, class_features, is_base, variant=variant
         )
         return Structure(variant, repaired, None, None, None)
 
