@@ -1,0 +1,10 @@
+torch
+torchvision
+numpy
+scipy
+pillow
+matplotlib
+nltk
+huggingface_hub
+# only for prompt-bank generation (experiments/provider_transfer/generate_bank.py):
+# vllm

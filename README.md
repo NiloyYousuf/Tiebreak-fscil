@@ -31,13 +31,23 @@ TieBreak is a training-free module that settles close calls between the true cla
 - The BiMC code base and its cached CLIP ViT-B/16 features. Set `BIMC_ROOT` to its folder.
 - For prompt-bank generation only: `vllm`/Hugging Face packages and the language-model weights listed in the article.
 
+## Installation
+
+```bash
+git clone https://github.com/NiloyYousuf/Tiebreak-fscil.git
+cd Tiebreak-fscil
+pip install -r requirements.txt
+```
+
+The OpenAI CLIP package (`clip`) is also needed for the scripts that encode text or images.
+
 ## How to run
 
 Run the commands below from the `tiebreak/` folder. Set the folder of the BiMC working tree once:
 
 ```bash
 export BIMC_ROOT=/path/to/BiMC
-cd tiebreak
+cd Tiebreak-fscil/tiebreak
 ```
 
 **1. Check the installation (unit tests).**
