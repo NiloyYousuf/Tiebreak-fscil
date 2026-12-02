@@ -27,7 +27,7 @@ TieBreak is a training-free module that settles close calls between the true cla
 ## Requirements
 
 - Python 3.10 or newer, PyTorch (a CUDA GPU is recommended), NumPy.
-- A working tree of the BiMC code base (the scorers and feature extraction TieBreak is added to). Set `BIMC_ROOT` to its folder. The code imports the frozen scoring module `iterative-refinement/second-stage/run_unified_legacy_transfer_matrix.py` from that tree and reads the cached CLIP ViT-B/16 features of CIFAR-100, CUB-200-2011 and miniImageNet that the tree defines.
+- The BiMC code base and its cached CLIP ViT-B/16 features. Set `BIMC_ROOT` to its folder.
 - For prompt-bank generation only: `vllm`/Hugging Face packages and the language-model weights listed in the article.
 
 ## How to run
