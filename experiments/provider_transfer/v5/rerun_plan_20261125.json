@@ -1,0 +1,317 @@
+{
+ "paper": "${REPO_ROOT}/projects/tiebreak/paper",
+ "hosts": {
+  "workera": "${WORK_ROOT}/tiebreak-provider-transfer-20261121",
+  "workerb": "${WORK_ROOT}/tiebreak-provider-transfer-20261121",
+  "cse": "${WORK_ROOT}/tiebreak-rerun-20261125",
+  "workerc": "${WORK_ROOT}/tiebreak-rerun-20261125"
+ },
+ "gpu_lanes": {
+  "workera": [
+   0
+  ],
+  "workerb": [
+   0
+  ],
+  "cse": [
+   0
+  ],
+  "workerc": [
+   0,
+   1
+  ]
+ },
+ "protocol": "frozen code_v5; base-only selection; 20 support draws; complete outputs only",
+ "started_utc": "2026-11-25T11:38:00+00:00",
+ "tasks": {
+  "workera1": [
+   {
+    "id": "class_name_cub200",
+    "kind": "ablation",
+    "dataset": "cub200",
+    "variant": "class_name_only"
+   },
+   {
+    "id": "class_name_miniimagenet",
+    "kind": "ablation",
+    "dataset": "miniimagenet",
+    "variant": "class_name_only"
+   },
+   {
+    "id": "sens_k040_cifar100",
+    "kind": "sensitivity",
+    "setting": "k040",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_k040_cub200",
+    "kind": "sensitivity",
+    "setting": "k040",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_k040_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "k040",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_kall_cub200",
+    "kind": "sensitivity",
+    "setting": "kall",
+    "dataset": "cub200"
+   }
+  ],
+  "workerb1": [
+   {
+    "id": "sens_kall_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "kall",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_kall_cifar100",
+    "kind": "sensitivity",
+    "setting": "kall",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e000_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e000",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e000_cifar100",
+    "kind": "sensitivity",
+    "setting": "e000",
+    "dataset": "cifar100"
+   }
+  ],
+  "cse0": [
+   {
+    "id": "final_mismatched_comparative_cifar100",
+    "kind": "ablation",
+    "dataset": "cifar100",
+    "variant": "final_mismatched_comparative"
+   }
+  ],
+  "workerc0": [
+   {
+    "id": "final_comparative_only_cifar100",
+    "kind": "ablation",
+    "dataset": "cifar100",
+    "variant": "final_comparative_only"
+   },
+   {
+    "id": "final_comparative_only_cub200",
+    "kind": "ablation",
+    "dataset": "cub200",
+    "variant": "final_comparative_only"
+   },
+   {
+    "id": "final_comparative_only_miniimagenet",
+    "kind": "ablation",
+    "dataset": "miniimagenet",
+    "variant": "final_comparative_only"
+   },
+   {
+    "id": "sens_e075_cub200",
+    "kind": "sensitivity",
+    "setting": "e075",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e100_cifar100",
+    "kind": "sensitivity",
+    "setting": "e100",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e100_cub200",
+    "kind": "sensitivity",
+    "setting": "e100",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e100_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e100",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e125_cub200",
+    "kind": "sensitivity",
+    "setting": "e125",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e125_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e125",
+    "dataset": "miniimagenet"
+   }
+  ],
+  "workerc1": [
+   {
+    "id": "final_mismatched_comparative_cifar100",
+    "kind": "ablation",
+    "dataset": "cifar100",
+    "variant": "final_mismatched_comparative"
+   },
+   {
+    "id": "final_mismatched_comparative_cub200",
+    "kind": "ablation",
+    "dataset": "cub200",
+    "variant": "final_mismatched_comparative"
+   },
+   {
+    "id": "final_mismatched_comparative_miniimagenet",
+    "kind": "ablation",
+    "dataset": "miniimagenet",
+    "variant": "final_mismatched_comparative"
+   },
+   {
+    "id": "sens_e125_cifar100",
+    "kind": "sensitivity",
+    "setting": "e125",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e150_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e150",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e150_cifar100",
+    "kind": "sensitivity",
+    "setting": "e150",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e150_cub200",
+    "kind": "sensitivity",
+    "setting": "e150",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e200_cifar100",
+    "kind": "sensitivity",
+    "setting": "e200",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e200_cub200",
+    "kind": "sensitivity",
+    "setting": "e200",
+    "dataset": "cub200"
+   }
+  ],
+  "workera2": [
+   {
+    "id": "sens_e125_cifar100",
+    "kind": "sensitivity",
+    "setting": "e125",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e150_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e150",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e150_cifar100",
+    "kind": "sensitivity",
+    "setting": "e150",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e150_cub200",
+    "kind": "sensitivity",
+    "setting": "e150",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e200_cifar100",
+    "kind": "sensitivity",
+    "setting": "e200",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e200_cub200",
+    "kind": "sensitivity",
+    "setting": "e200",
+    "dataset": "cub200"
+   }
+  ],
+  "cse1": [
+   {
+    "id": "sens_e000_cub200",
+    "kind": "sensitivity",
+    "setting": "e000",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e025_cifar100",
+    "kind": "sensitivity",
+    "setting": "e025",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e025_cub200",
+    "kind": "sensitivity",
+    "setting": "e025",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e025_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e025",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e050_cub200",
+    "kind": "sensitivity",
+    "setting": "e050",
+    "dataset": "cub200"
+   },
+   {
+    "id": "sens_e050_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e050",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e050_cifar100",
+    "kind": "sensitivity",
+    "setting": "e050",
+    "dataset": "cifar100"
+   },
+   {
+    "id": "sens_e075_miniimagenet",
+    "kind": "sensitivity",
+    "setting": "e075",
+    "dataset": "miniimagenet"
+   },
+   {
+    "id": "sens_e075_cifar100",
+    "kind": "sensitivity",
+    "setting": "e075",
+    "dataset": "cifar100"
+   }
+  ]
+ },
+ "completed_before_rebalance": [
+  "sens_e200_miniimagenet"
+ ],
+ "fallback": "WORKERC GPU 1 was occupied by an unrelated vLLM job after inventory. CSE backs up its ablations; WORKERA backs up its sensitivity tasks. Verified completion lists prevent queued duplicate work.",
+ "inflight_before_rebalance": {
+  "workerb0": {
+   "task": "class_name_cifar100",
+   "pid": 557216
+  }
+ },
+ "handoff": "After their first complete ablation, workerb and CSE switch to disjoint sensitivity tasks; WORKERA and WORKERC finish the other controls."
+}

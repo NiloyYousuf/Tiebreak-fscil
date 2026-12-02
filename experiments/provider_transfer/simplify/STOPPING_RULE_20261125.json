@@ -1,0 +1,13 @@
+{
+ "written_utc": "2026-11-25T14:42:29.644887+00:00",
+ "protocol_sha256": "2ed0d5f5f5ada5f9d0247ada88e9bbcbf85103be60c723b12b2600157819bd99",
+ "rule": "A completed 20-episode context that violates a necessary per-context gate is sufficient to reject promotion. No early promotion is permitted.",
+ "necessary_failures": [
+  "mean Avg difference < -0.1 pp",
+  "mean novel-final difference < -0.5 pp",
+  "mean Hinc difference < -0.25 pp",
+  "raw one-sided Avg noninferiority p > 0.05 (Holm adjustment can only increase it)"
+ ],
+ "coverage_before_failure_stop": "At least one complete one-shot scorer-dataset comparison and one complete clean-five-shot plus all five corruption comparison.",
+ "timing_disclosure": "Written after partial per-episode diagnostics were available and before any 20-episode validation job completed. This changes computation time only; the original promotion criteria, margins, episodes and candidates remain unchanged."
+}
