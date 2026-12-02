@@ -2,7 +2,9 @@
 
 Code accompanying the article
 
-> Saikat MTH, Niloy YIK, Kabir MH. *TieBreak: training-free pairwise tie-breaking for few-shot class-incremental learning.* PLOS ONE (under review).
+> Md. Tanvir Hossain Saikat, Yousuf Ibne Kamal Niloy and Md. Hasanul Kabir. *TieBreak: training-free pairwise tie-breaking for few-shot class-incremental learning.* PLOS ONE (under review).
+>
+> Department of Computer Science and Engineering, Islamic University of Technology, Gazipur, Bangladesh.
 
 TieBreak is a training-free module that settles close calls between the true class and a similar rival class. It compares the two classes directly along text-derived directions (comparative and class-name descriptions) with Student-t predictive votes, and applies a bounded correction to the top-K shortlist of an existing classifier. K and the correction strength η are chosen on the base classes only. It is added to eight published classifiers on CIFAR-100, CUB-200 and miniImageNet, and also to one classifier with a trained backbone.
 
@@ -24,18 +26,66 @@ TieBreak is a training-free module that settles close calls between the true cla
 
 ## Requirements
 
-Python 3.10 or newer with PyTorch, NumPy and the standard library. CLIP backbones are loaded through the BiMC code base, and the generation scripts need the corresponding language-model packages. Exact versions used are recorded in the run provenance files that accompany the Zenodo deposit.
+- Python 3.10 or newer, PyTorch (a CUDA GPU is recommended), NumPy.
+- A working tree of the BiMC code base (the scorers and feature extraction TieBreak is added to). Set `BIMC_ROOT` to its folder. The code imports the frozen scoring module `iterative-refinement/second-stage/run_unified_legacy_transfer_matrix.py` from that tree and reads the cached CLIP ViT-B/16 features of CIFAR-100, CUB-200-2011 and miniImageNet that the tree defines.
+- For prompt-bank generation only: `vllm`/Hugging Face packages and the language-model weights listed in the article.
 
-## Notes on running
+## How to run
 
-- The experiments ran on several GPU workstations. Machine-specific locations were replaced by placeholders such as `${WORK_ROOT}`, `${BIMC_ROOT}`, `${CONDA_ENV}`, `${WORKER_HOST}` and `${HOME}`. Set them for your machine before running a script. The shell scripts that start remote queues are provided as a record of the procedure; adapt them to your hardware.
-- `tiebreak/test_*.py` run on a CPU: `python -m unittest discover -s tiebreak -p "test_*.py"` (some tests need the recorded inputs and are skipped or fail without them).
-- Some helper files are copied into more than one folder because each experiment was run from its own frozen snapshot of the code.
-- The scripts in `paper_tools/` expect the result folders produced by the experiments; the compact summaries on Zenodo contain the numbers used in the article.
+Run the commands below from the `tiebreak/` folder. Set the folder of the BiMC working tree once:
+
+```bash
+export BIMC_ROOT=/path/to/BiMC
+cd tiebreak
+```
+
+**1. Check the installation (unit tests).**
+
+```bash
+python -m unittest test_final_tiebreak.py test_derive_compact_exact.py test_variant_bridge.py test_multiscore_anchors.py -v
+```
+
+**2. Build the support sets.** This writes the 5-shot support maps (20 draws per dataset) that every method and every classifier shares.
+
+```bash
+python prepare_support_maps.py --shots 5 --seeds 1-20 --out-dir "$PWD/support_maps"
+```
+
+**3. Main experiment (Table 1 setting: 5 shots, 3 datasets, 6 classifiers, 20 draws).** One script does the whole pipeline: it chooses the shortlist size K and the strength η on the base classes only (`derive_multiscore_compact.py`), evaluates each classifier with and without TieBreak on the 20 draws (`run_exact_multiscore.py`), and summarises the results (`analyze_exact_multiscore.py`).
+
+```bash
+SUPPORT_DIR="$PWD/support_maps" bash run_final_repair_primary.sh
+```
+
+Outputs go to `tiebreak_run/` (override with `TIEBREAK_RUN_ROOT`): `derived/` holds the chosen K and η, `results/` the per-draw accuracies, and `analysis/RESULTS.md` the summary tables.
+
+**4. Run a single case by hand.** For one dataset and one classifier:
+
+```bash
+mkdir -p derived
+python derive_multiscore_compact.py cifar100 bimc_ens --shots 5 --episodes 6 --variant repaired --out derived/cifar100_bimc_ens.json
+python run_exact_multiscore.py cifar100 --anchors bimc_ens --seeds 1-20 --shots 5 --variant repaired \n    --operating-dir derived --support-map-dir support_maps --out result_cifar100.json
+```
+
+(`--operating-dir` is the folder holding the `<dataset>_<classifier>.json` files written by the derivation step.)
+
+**5. Other studies.** Each study in the article has its own script or queue in `tiebreak/` and `experiments/`:
+
+| Study | Where |
+|---|---|
+| Other classifiers and the trained scorer | `experiments/provider_transfer/`, `experiments/calib_scorer/` |
+| Prompt banks from other language models | `experiments/provider_transfer/generate_bank.py`, then `encode_bank.py` and `audit_banks.py` |
+| Support budgets (1, 3, 10, 15, 20 images per class) | `experiments/shots_tipcache/` |
+| Pair usage, sparse correction, pair-bank forecast | `experiments/pair_usage/`, `experiments/pair_bank_forecast/` |
+| Class orders, support corruption, operating sensitivity, runtime | `tiebreak/run_*_queue.sh` |
+
+Shell scripts read their folders from environment variables (`BIMC_ROOT`, `WORK_ROOT`, `TIEBREAK_PYTHON`, ...). Check the variables at the top of a script before running it. Entries written as `${...}` in the files are placeholders for your own paths.
+
+**6. Tables and figures of the article.** `paper_tools/` turns recorded result files into the tables and figures. The compact summaries on Zenodo contain the numbers used in the article.
 
 ## License
 
-MIT, see `LICENSE`. The prompt banks on Zenodo are released under CC BY 4.0.
+MIT (see `LICENSE`). The prompt banks on Zenodo are released under CC BY 4.0.
 
 ## Citation
 

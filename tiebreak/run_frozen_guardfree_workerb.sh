@@ -9,7 +9,6 @@ BASE_SOURCE=${EXP}/tiebreak_campaign_upgrade_source_20260815
 export BIMC_ROOT=${ROOT_DIR}
 export TIEBREAK_PYTHON=${PYTHON_BIN}
 
-test "$(hostname)" = WORKERB-M-Lab
 test -x "${PYTHON_BIN}"
 test -d "${SOURCE}"
 test -f "${BASE_SOURCE}/arms.py"

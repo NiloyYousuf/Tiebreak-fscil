@@ -14,7 +14,6 @@ DATATHON_WAITERS=(
   'analysis/logs/b6_autowait.sh'
 )
 
-test "$(hostname)" = WORKERB-M-Lab
 test -f "${PID_FILE}"
 master=$(tr -d '\n' <"${PID_FILE}")
 [[ "${master}" =~ ^[0-9]+$ ]]

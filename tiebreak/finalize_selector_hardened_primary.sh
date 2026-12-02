@@ -10,7 +10,6 @@ REPORT=${RUN_ROOT}/analysis/provenance/selector_hardening_primary_audit.json
 COMPLETE=${RUN_ROOT}/SELECTOR_HARDENING_PRIMARY_AUDIT_COMPLETE
 FAILED=${RUN_ROOT}/SELECTOR_HARDENING_PRIMARY_AUDIT_FAILED
 
-test "$(hostname)" = cse-System-Product-Name
 test -f "${RUN_ROOT}/SELECTOR_HARDENING_FROZEN"
 rm -f -- "${COMPLETE}" "${FAILED}"
 trap 'status=$?; printf "exit=%d time=%s\n" "${status}" "$(date --iso-8601=seconds)" >"${FAILED}"; exit "${status}"' ERR

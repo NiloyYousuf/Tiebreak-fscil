@@ -8,4 +8,3 @@ The existing 24 five-shot cells for the identical arithmetic are reused without 
 
 `refresh_worker.py` updates secondary-study outputs under the new method revision. `collect_refresh.py` accepts only complete 20-draw outputs with passing integrity checks. The paper's `tools/derive_eight.py` uses these records and marks missing cells pending; it does not reuse previous-formula companion results. Prompt text audits and scorer-only diagnostics are unchanged inputs.
 
-The workers use the author-authorized remote workstations, including both WORKERC GPUs, and wait when unrelated processes occupy the required memory. They do not stop other workloads. `collected/v6/TASKS.json` and `REFRESH_STATUS.json` record scope and progress.

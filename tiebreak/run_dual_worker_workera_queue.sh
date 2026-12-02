@@ -23,7 +23,6 @@ export XDG_CACHE_HOME=${RUN_ROOT}/cache/xdg
 export HF_HOME=${RUN_ROOT}/cache/huggingface
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
 
-test "$(hostname)" = cse-System-Product-Name
 trap 'status=$?; printf "status=%d time=%s\n" "${status}" "$(date --iso-8601=seconds)" >"${RUN_ROOT}/WORKERA_EARLY_QUEUE_FAILED"; exit "${status}"' ERR
 date --iso-8601=seconds >"${RUN_ROOT}/WORKERA_EARLY_QUEUE_STARTED"
 

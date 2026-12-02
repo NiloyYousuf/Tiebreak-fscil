@@ -22,7 +22,6 @@ export XDG_CACHE_HOME=${RUN_ROOT}/cache/xdg
 export HF_HOME=${RUN_ROOT}/cache/huggingface
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
 
-test "$(hostname)" = WORKERB-M-Lab
 test "$(findmnt -n -o TARGET -T "${SOURCE_ROOT}")" = ${WORK_ROOT}/newVolume
 test -f "${RUN_ROOT}/CANONICAL_INPUTS_MATCH"
 test -x "${PYTHON_BIN}"

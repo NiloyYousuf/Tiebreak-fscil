@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SOURCE_ROOT=${BIMC_ROOT:-${BIMC_ROOT}}
-RUN_ROOT=${TIEBREAK_REPAIR_ROOT:-${WORK_ROOT}/tiebreak-final-proof}
-CODE_DIR=${RUN_ROOT}/code
-PYTHON_BIN=${TIEBREAK_PYTHON:-${CONDA_ENV}/bin/python}
-SUPPORT_DIR=${SOURCE_ROOT}/experiments/ojcs_extensions_20260810/support_maps
+SOURCE_ROOT=${BIMC_ROOT:?set BIMC_ROOT to the BiMC working tree}
+RUN_ROOT=${TIEBREAK_RUN_ROOT:-${PWD}/tiebreak_run}
+CODE_DIR=${TIEBREAK_CODE_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}
+PYTHON_BIN=${TIEBREAK_PYTHON:-python3}
+SUPPORT_DIR=${SUPPORT_DIR:-${SOURCE_ROOT}/experiments/ojcs_extensions_20260810/support_maps}
 VARIANT=repaired
 ANCHORS=(clip_zeroshot cosine_ncm teen shared_lda bimc_sgl bimc_ens)
 DATASETS=(cifar100 cub200 miniimagenet)
@@ -18,8 +18,6 @@ export XDG_CACHE_HOME=${RUN_ROOT}/cache/xdg
 export HF_HOME=${RUN_ROOT}/cache/huggingface
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
 
-test "$(hostname)" = cse-System-Product-Name
-test -x "${PYTHON_BIN}"
 test -d "${SOURCE_ROOT}"
 test -d "${CODE_DIR}"
 test "$(find "${SUPPORT_DIR}" -maxdepth 1 -type f -name 'support_*_k5_seed*.json' | wc -l)" -eq 60

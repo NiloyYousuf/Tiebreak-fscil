@@ -8,7 +8,6 @@ SOURCE=${EXP}/tiebreak_final_guardfree_source_20260816
 export BIMC_ROOT=${ROOT_DIR}
 export TIEBREAK_PYTHON=${PYTHON_BIN}
 
-test "$(hostname)" = cse-System-Product-Name
 test -x "${PYTHON_BIN}"
 test -d "${SOURCE}"
 if test -f "${EXP}/TIEBREAK_FINAL_GUARDFREE_WORKERA_COMPLETE_20260816"; then exit 0; fi

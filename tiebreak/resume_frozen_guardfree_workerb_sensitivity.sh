@@ -12,7 +12,6 @@ QUEUE=${CODE}/run_operating_sensitivity_queue.sh
 FINAL=failure2_semantic_soft
 export BIMC_ROOT=${ROOT_DIR}
 
-test "$(hostname)" = WORKERB-M-Lab
 test -x "${PYTHON_BIN}"
 test -f "${RUN}/FAILED"
 test ! -f "${RUN}/COMPLETE"

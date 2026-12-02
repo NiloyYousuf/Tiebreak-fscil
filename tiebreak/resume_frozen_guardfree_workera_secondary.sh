@@ -10,7 +10,6 @@ RUN=${EXP}/tiebreak_support_corruption_20260811_final_guardfree_20260816
 QUEUE=${RUN}/code_v1/run_support_corruption_queue.sh
 FINAL=failure2_semantic_soft
 
-test "$(hostname)" = cse-System-Product-Name
 test -x "${PYTHON_BIN}"
 test -f "${QUEUE}"
 test -f "${MULTISHOT}/COMPLETE"

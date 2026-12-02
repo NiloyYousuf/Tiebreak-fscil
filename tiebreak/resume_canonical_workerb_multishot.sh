@@ -12,7 +12,6 @@ MS_ROOT=${RUN_ROOT}/multishot
 failed_marker=${RUN_ROOT}/CANONICAL_MULTISHOT_RECOVERY_FAILED
 complete_marker=${RUN_ROOT}/CANONICAL_MULTISHOT_RECOVERY_COMPLETE
 
-test "$(hostname)" = WORKERB-M-Lab
 test -f "${RUN_ROOT}/CANONICAL_INPUTS_MATCH"
 rm -f -- "${failed_marker}" "${complete_marker}"
 trap 'status=$?; printf "exit=%d time=%s\n" "${status}" "$(date --iso-8601=seconds)" >"${failed_marker}"; exit "${status}"' ERR

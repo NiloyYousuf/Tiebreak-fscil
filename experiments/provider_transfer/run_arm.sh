@@ -29,7 +29,6 @@ export BIMC_ROOT=${BIMC_ROOT}
 export TMPDIR=${R}/tmp PYTHONPYCACHEPREFIX=${R}/tmp/pycache
 export HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
-test "$(hostname)" = cse-System-Product-Name
 mkdir -p "${R}"/{banks,caches,derived,results,analysis,logs,tmp}
 trap 'printf "exit=%d time=%s\n" "$?" "$(date --iso-8601=seconds)" > "${R}/ARM_${ARM}.FAILED"' ERR
 rm -f "${R}/ARM_${ARM}.FAILED"

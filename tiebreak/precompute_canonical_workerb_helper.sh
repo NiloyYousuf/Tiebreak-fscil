@@ -13,7 +13,6 @@ PYTHON_BIN=${TIEBREAK_PYTHON:-${CONDA_ENV}/bin/python}
 ANCHORS=(clip_zeroshot cosine_ncm teen shared_lda bimc_sgl bimc_ens)
 DATASETS=(cifar100 cub200 miniimagenet)
 
-test "$(hostname)" = WORKERB-M-Lab
 test -f "${RUN_ROOT}/CANONICAL_INPUTS_MATCH"
 test "$#" -gt 0
 export BIMC_ROOT=${SOURCE_ROOT}

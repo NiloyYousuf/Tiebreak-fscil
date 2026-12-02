@@ -9,7 +9,6 @@ RUN=${EXP}/tiebreak_prompt_members_all_datasets_20260812_final_guardfree_2026081
 QUEUE=${RUN}/code_v2/run_pair_member_bimc_ens_all_datasets_queue.sh
 FINAL=failure2_semantic_soft
 
-test "$(hostname)" = WORKERB-M-Lab
 test -x "${PYTHON_BIN}"
 test -f "${QUEUE}"
 test -f "${RUN}/reference/canonical_analysis.json"

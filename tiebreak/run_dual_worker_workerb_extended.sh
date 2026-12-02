@@ -25,7 +25,6 @@ export XDG_CACHE_HOME=${RUN_ROOT}/cache/xdg
 export HF_HOME=${RUN_ROOT}/cache/huggingface
 export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
 
-test "$(hostname)" = WORKERB-M-Lab
 test -f "${RUN_ROOT}/PRIMARY_COMPLETE"
 test -f "${RUN_ROOT}/CANONICAL_INPUTS_MATCH"
 test -f "${RUN_ROOT}/multishot/COMPLETE"

@@ -12,7 +12,6 @@ FINAL=failure2_semantic_soft
 export BIMC_ROOT="${ROOT_DIR}"
 export TIEBREAK_PYTHON="${PYTHON_BIN}"
 
-test "$(hostname)" = cse-System-Product-Name
 test -x "${PYTHON_BIN}"
 test -f "${RUN}/FAILED"
 test "$(find "${RUN}/orders" -maxdepth 1 -type f -name '*.json' | wc -l)" -eq 34

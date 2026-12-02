@@ -11,7 +11,6 @@ CODE=${RUN}/code_v2
 QUEUE=${CODE}/run_runtime_invariance_queue.sh
 FINAL=failure2_semantic_soft
 
-test "$(hostname)" = WORKERB-M-Lab
 test -x "${PYTHON_BIN}"
 test -f "${RUN}/FAILED"
 test -f "${CODE}/audit_runtime_invariance.py"
