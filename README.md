@@ -97,7 +97,3 @@ Shell scripts read their folders from environment variables (`BIMC_ROOT`, `WORK_
 ## License
 
 MIT (see `LICENSE`). The prompt banks on Zenodo are released under CC BY 4.0.
-
-## Citation
-
-Please cite the article above. A `CITATION.cff` can be added after publication.
